@@ -2,7 +2,7 @@
   "name": "news247lk",
   "compatibility_date": "2026-12-25",
   "assets": {
-    "directory": "./public",
+    "directory": "./Public",
     "not_found_handling": "404-page"
   }
 }
