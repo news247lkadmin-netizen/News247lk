@@ -1,5 +1,5 @@
 {
-  "name": "news24x7-lk",
+  "name": "news247-lk",
   "compatibility_date": "2026-12-25",
   "assets": {
     "directory": "./public",
