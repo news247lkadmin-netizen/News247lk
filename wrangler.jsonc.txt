@@ -1,0 +1,8 @@
+{
+  "name": "news24x7-lk",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
