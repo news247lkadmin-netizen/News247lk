@@ -11,7 +11,7 @@ window.NEWS247 = {
       "timeAgo": "Just now",
       "publishedTime": "07:13 PM",
       "isTopStory": true,
-      "isHeadline": false,
+      "isHeadline": true,
       "isBreaking": true,
       "commentsCount": 0,
       "image": "images/1798292752593-tourists.jpg",
