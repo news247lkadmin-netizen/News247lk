@@ -154,7 +154,7 @@
 
     try {
       showToast("Loading latest news-data.js from GitHub...", "info");
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/public/js/news-data.js?ref=${encodeURIComponent(cfg.branch)}`;
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/Public/js/news-data.js?ref=${encodeURIComponent(cfg.branch)}`;
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${cfg.token}`,
@@ -166,7 +166,6 @@
       const fileJson = await res.json();
       const rawText = base64ToUtf8(fileJson.content);
 
-      // Extract JSON object if formatted as window.NEWS247 = { ... };
       const cleaned = rawText
         .replace(/^\s*window\.NEWS247\s*=\s*/, "")
         .replace(/;\s*$/, "");
@@ -178,7 +177,7 @@
     }
   });
 
-  // Upload Image directly to public/images/ on GitHub
+  // Upload Image directly to Public/images/ on GitHub
   artImageUpload.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -191,7 +190,7 @@
     }
 
     const safeName = `${Date.now()}-${file.name.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-")}`;
-    const repoPath = `public/images/${safeName}`;
+    const repoPath = `Public/images/${safeName}`;
 
     const reader = new FileReader();
     reader.onload = async () => {
@@ -466,7 +465,6 @@
       body: bodyParagraphs
     };
 
-    // Ensure only one article is marked as Main Top Story
     if (newArticle.isTopStory) {
       siteData.articles.forEach((a) => { a.isTopStory = false; });
     }
@@ -500,7 +498,7 @@
     a.download = "news-data.js";
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Downloaded news-data.js! Replace public/js/news-data.js on GitHub with this file.", "success");
+    showToast("Downloaded news-data.js! Replace Public/js/news-data.js on GitHub with this file.", "success");
   });
 
   // Copy code
@@ -523,9 +521,8 @@
 
     try {
       showToast("Publishing news-data.js to GitHub...", "info");
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/public/js/news-data.js`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/Public/js/news-data.js`;
 
-      // 1. Fetch current SHA of public/js/news-data.js
       let currentSha = null;
       const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, {
         headers: {
@@ -539,7 +536,6 @@
         currentSha = existing.sha;
       }
 
-      // 2. Commit updated file
       const putBody = {
         message: `Publish news update (${new Date().toLocaleString()})`,
         content: utf8ToBase64(generateNewsDataJs()),
