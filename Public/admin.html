@@ -240,6 +240,57 @@
     </div>
   </main>
 
+  <!-- Social Media Posting Modal -->
+  <div id="social-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-lg w-full border border-gray-200 overflow-hidden">
+      <div class="bg-gray-900 text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">📢 Post Story to Social Media</h3>
+        <button id="social-close-btn" type="button" class="text-gray-300 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Your Website Domain</label>
+            <input id="social-site-url" type="text" value="https://news247.lk" class="w-full border border-gray-300 rounded px-2.5 py-1.5">
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Story Link</label>
+            <input id="social-article-url" type="text" readonly class="w-full border border-gray-300 rounded px-2.5 py-1.5 bg-gray-50 text-gray-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Social Post Caption (Edit before posting)</label>
+          <textarea id="social-caption" rows="6" class="w-full border border-gray-300 rounded px-3 py-2 text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="social-copy-btn" type="button" class="bg-gray-900 hover:bg-black text-white font-semibold px-3 py-2 rounded">
+            📋 Copy Caption &amp; Link
+          </button>
+          <button id="social-fb-btn" type="button" class="bg-[#1877F2] hover:opacity-90 text-white font-semibold px-3 py-2 rounded">
+            Facebook
+          </button>
+          <button id="social-wa-btn" type="button" class="bg-[#25D366] hover:opacity-90 text-white font-semibold px-3 py-2 rounded">
+            WhatsApp
+          </button>
+          <button id="social-x-btn" type="button" class="bg-black hover:opacity-85 text-white font-semibold px-3 py-2 rounded">
+            X / Twitter
+          </button>
+          <button id="social-tg-btn" type="button" class="bg-[#229ED9] hover:opacity-90 text-white font-semibold px-3 py-2 rounded">
+            Telegram
+          </button>
+          <button id="social-li-btn" type="button" class="bg-[#0A66C2] hover:opacity-90 text-white font-semibold px-3 py-2 rounded">
+            LinkedIn
+          </button>
+        </div>
+        <p class="text-[11px] text-gray-500">
+          Tip: Publish your story to GitHub first so the link works live before posting on social media!
+        </p>
+      </div>
+    </div>
+  </div>
+
   <script src="js/news-data.js"></script>
   <script src="js/admin.js"></script>
 </body>
