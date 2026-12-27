@@ -1,6 +1,7 @@
 (function () {
   const GH_CONFIG_KEY = "news247_github_config";
   const PREVIEW_KEY = "news247_preview_data";
+  const SITE_URL_KEY = "news247_site_url";
 
   // Deep clone initial data from news-data.js
   let siteData = JSON.parse(JSON.stringify(window.NEWS247 || {
@@ -11,6 +12,7 @@
   }));
 
   let editingIndex = null;
+  let activeShareArticle = null;
 
   // DOM Elements
   const toastBox = document.getElementById("toast-msg");
@@ -46,6 +48,14 @@
   const artBreaking = document.getElementById("art-breaking");
   const artSummary = document.getElementById("art-summary");
   const artBody = document.getElementById("art-body");
+
+  // Social Modal Elements
+  const socialModal = document.getElementById("social-modal");
+  const socialCloseBtn = document.getElementById("social-close-btn");
+  const socialSiteUrl = document.getElementById("social-site-url");
+  const socialArticleUrl = document.getElementById("social-article-url");
+  const socialCaption = document.getElementById("social-caption");
+  const socialCopyBtn = document.getElementById("social-copy-btn");
 
   // Utilities
   function showToast(message, type = "info") {
@@ -90,6 +100,83 @@
   function generateNewsDataJs() {
     return `window.NEWS247 = ${JSON.stringify(siteData, null, 2)};\n`;
   }
+
+  // Initialize default site URL for social links
+  function getDefaultSiteUrl() {
+    const saved = localStorage.getItem(SITE_URL_KEY);
+    if (saved) return saved;
+    if (window.location.origin.startsWith("http") && !window.location.hostname.includes("localhost")) {
+      return window.location.origin;
+    }
+    return "https://news247.lk";
+  }
+
+  function updateSocialModalContent() {
+    if (!activeShareArticle) return;
+    const base = (socialSiteUrl.value.trim() || "https://news247.lk").replace(/\/+$/, "");
+    localStorage.setItem(SITE_URL_KEY, base);
+    const fullUrl = `${base}/article.html?id=${encodeURIComponent(activeShareArticle.id)}`;
+    socialArticleUrl.value = fullUrl;
+
+    const prefix = activeShareArticle.isBreaking ? "🔴 BREAKING:" : "📰";
+    const catTag = activeShareArticle.category ? `#${activeShareArticle.category}` : "";
+    socialCaption.value =
+      `${prefix} ${activeShareArticle.title}\n\n` +
+      `${activeShareArticle.summary}\n\n` +
+      `Read more 👉 ${fullUrl}\n\n` +
+      `#News247lk #SriLanka ${catTag}`.trim();
+  }
+
+  function openSocialModal(article) {
+    activeShareArticle = article;
+    socialSiteUrl.value = getDefaultSiteUrl();
+    updateSocialModalContent();
+    socialModal.classList.remove("hidden");
+  }
+
+  function closeSocialModal() {
+    socialModal.classList.add("hidden");
+    activeShareArticle = null;
+  }
+
+  socialSiteUrl.addEventListener("input", updateSocialModalContent);
+  socialCloseBtn.addEventListener("click", closeSocialModal);
+  socialModal.addEventListener("click", (e) => {
+    if (e.target === socialModal) closeSocialModal();
+  });
+
+  socialCopyBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(socialCaption.value).then(() => {
+      socialCopyBtn.textContent = "Copied ✓";
+      setTimeout(() => (socialCopyBtn.textContent = "📋 Copy Caption & Link"), 2000);
+    });
+  });
+
+  document.getElementById("social-fb-btn").addEventListener("click", () => {
+    const url = socialArticleUrl.value;
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "_blank", "noopener");
+  });
+
+  document.getElementById("social-wa-btn").addEventListener("click", () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(socialCaption.value)}`, "_blank", "noopener");
+  });
+
+  document.getElementById("social-x-btn").addEventListener("click", () => {
+    const url = socialArticleUrl.value;
+    const text = activeShareArticle ? activeShareArticle.title : "";
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+  });
+
+  document.getElementById("social-tg-btn").addEventListener("click", () => {
+    const url = socialArticleUrl.value;
+    const text = activeShareArticle ? activeShareArticle.title : "";
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  });
+
+  document.getElementById("social-li-btn").addEventListener("click", () => {
+    const url = socialArticleUrl.value;
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "_blank", "noopener");
+  });
 
   // Initialize clock default
   artPublishedTime.value = formatNowClock();
@@ -346,7 +433,7 @@
       info.appendChild(meta);
 
       const actions = document.createElement("div");
-      actions.className = "flex items-center gap-1.5 shrink-0 text-xs";
+      actions.className = "flex flex-wrap items-center gap-1.5 shrink-0 text-xs";
 
       const upBtn = document.createElement("button");
       upBtn.type = "button";
@@ -370,6 +457,12 @@
         renderArticlesList();
       });
 
+      const shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.textContent = "📢 Share";
+      shareBtn.className = "px-2.5 py-1 bg-green-50 text-green-800 border border-green-200 rounded font-semibold hover:bg-green-100";
+      shareBtn.addEventListener("click", () => openSocialModal(item));
+
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.textContent = "Edit";
@@ -391,6 +484,7 @@
 
       actions.appendChild(upBtn);
       actions.appendChild(downBtn);
+      actions.appendChild(shareBtn);
       actions.appendChild(editBtn);
       actions.appendChild(delBtn);
 
