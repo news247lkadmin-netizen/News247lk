@@ -311,23 +311,70 @@
       h1.textContent = article.title;
 
       const meta = document.createElement("div");
-      meta.className = "flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 mt-4 pb-4 border-b border-gray-200";
+      meta.className = "text-xs text-gray-500 mt-3 pb-3 border-b border-gray-200";
+      meta.textContent = `By ${article.author} • Published ${article.publishedTime} (${article.timeAgo})`;
 
-      const metaLeft = document.createElement("div");
-      metaLeft.textContent = `By ${article.author} • Published ${article.publishedTime} (${article.timeAgo})`;
+      // Social Media Share Bar
+      const shareUrl = window.location.href;
+      const shareText = `${article.title} - News247.lk`;
 
-      const copyBtn = document.createElement("button");
-      copyBtn.className = "bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded font-medium";
-      copyBtn.textContent = "Share / Copy Link";
-      copyBtn.addEventListener("click", () => {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-          copyBtn.textContent = "Link Copied ✓";
-          setTimeout(() => (copyBtn.textContent = "Share / Copy Link"), 2000);
-        });
+      const shareBar = document.createElement("div");
+      shareBar.className = "flex flex-wrap items-center gap-2 py-3 border-b border-gray-200 text-xs";
+
+      const shareLabel = document.createElement("span");
+      shareLabel.className = "font-bold text-gray-700 mr-1 uppercase tracking-wide";
+      shareLabel.textContent = "Share:";
+      shareBar.appendChild(shareLabel);
+
+      const platforms = [
+        {
+          name: "Facebook",
+          href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+          cls: "bg-[#1877F2] hover:opacity-90 text-white"
+        },
+        {
+          name: "WhatsApp",
+          href: `https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`,
+          cls: "bg-[#25D366] hover:opacity-90 text-white"
+        },
+        {
+          name: "X / Twitter",
+          href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(shareUrl)}`,
+          cls: "bg-black hover:opacity-85 text-white"
+        },
+        {
+          name: "Telegram",
+          href: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`,
+          cls: "bg-[#229ED9] hover:opacity-90 text-white"
+        },
+        {
+          name: "LinkedIn",
+          href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
+          cls: "bg-[#0A66C2] hover:opacity-90 text-white"
+        }
+      ];
+
+      platforms.forEach((p) => {
+        const a = document.createElement("a");
+        a.href = p.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = `${p.cls} px-3 py-1.5 rounded font-semibold transition`;
+        a.textContent = p.name;
+        shareBar.appendChild(a);
       });
 
-      meta.appendChild(metaLeft);
-      meta.appendChild(copyBtn);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-800 px-3 py-1.5 rounded font-semibold";
+      copyBtn.textContent = "Copy Link";
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          copyBtn.textContent = "Copied ✓";
+          setTimeout(() => (copyBtn.textContent = "Copy Link"), 2000);
+        });
+      });
+      shareBar.appendChild(copyBtn);
 
       const img = document.createElement("img");
       img.src = article.image;
@@ -349,6 +396,7 @@
       container.appendChild(catLink);
       container.appendChild(h1);
       container.appendChild(meta);
+      container.appendChild(shareBar);
       container.appendChild(img);
       container.appendChild(summaryP);
       container.appendChild(bodyWrap);
